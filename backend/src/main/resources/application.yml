@@ -1,0 +1,64 @@
+
+server:
+  port: 8081
+
+spring:
+  application:
+    name: codetrack-backend
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/codetrack}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+app:
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:3000}
+
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+  admin:
+    seed-email: ${ADMIN_EMAIL}
+    seed-password: ${ADMIN_PASSWORD}
+
+  email:
+    from: ${MAIL_FROM:noreply@codetrack.edu}
+    dev-echo-token: ${EMAIL_DEV_ECHO_TOKEN:false}
+
+judge0:
+  base-url: ${JUDGE0_BASE_URL:http://127.0.0.1:2358}
+  api-key: ${JUDGE0_API_KEY:}
+  api-host: ${JUDGE0_API_HOST:}
+  auth-token: ${JUDGE0_AUTH_TOKEN:}
+  timeout-seconds: ${JUDGE0_TIMEOUT_SECONDS:60}
+  poll-max-attempts: 60
+  poll-interval-ms: 1000
+
+  languages:
+    c: ${JUDGE0_LANG_C:50}
+    cpp: ${JUDGE0_LANG_CPP:54}
+    java: ${JUDGE0_LANG_JAVA:62}
+    python: ${JUDGE0_LANG_PYTHON:71}

@@ -1,0 +1,60 @@
+# Optional local Judge0 CE stack for offline/r
+# Requires Linux containers with cgroup support (Docker Desktop / WSL2).# After starting, set: JUDGE0_BASE_URL=http://localhost:2358
+x-logging: &default-logging
+  logging:
+    driver: json-file
+    options:
+      max-size: 100m
+
+services:
+  server:
+    image: mrkushalsm/judge0:latest
+    volumes:
+      - ./judge0.conf:/judge0.conf:ro
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    ports:
+      - "127.0.0.1:2358:2358"
+    cgroup: host
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - seccomp:unconfined
+    restart: always
+    <<: *default-logging
+
+  workers:
+    image: mrkushalsm/judge0:latest
+    command: ["/api/scripts/workers"]
+    volumes:
+      - ./judge0.conf:/judge0.conf:ro
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    cgroup: host
+    cap_add:
+      - SYS_ADMIN
+      - NET_ADMIN
+    security_opt:
+      - seccomp:unconfined
+    restart: always
+    <<: *default-logging
+
+  db:
+    image: postgres:16.2
+    env_file: judge0.conf
+    volumes:
+      - judge0-data:/var/lib/postgresql/data/
+    restart: always
+    <<: *default-logging
+
+  redis:
+    image: redis:7.2.4
+    command:
+      - bash
+      - -c
+      - 'docker-entrypoint.sh --appendonly no --requirepass "$$REDIS_PASSWORD"'
+    env_file: judge0.conf
+    restart: always
+    <<: *default-logging
+
+volumes:
+  judge0-data:
+    
